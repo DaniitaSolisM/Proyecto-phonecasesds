@@ -5,7 +5,7 @@ require_once __DIR__ .'/Categoria.php';
 
 class Producto{
     private const CAMPOS_OBLIGATORIOS = [
-        'id','nombreProducto','categoria','precio','stock','modeloCompatible',
+        'id','nombreProducto','categoria','precio','stock','modelo_compatible',
     ];
 
     private int $id;
@@ -13,7 +13,7 @@ class Producto{
     private Categoria $categoria;
     private float $precio;
     private int $stock;
-    private string $modeloCompatible;
+    private string $modelo_compatible;
 
     private function __construct(
         int $id,
@@ -21,14 +21,14 @@ class Producto{
         Categoria $categoria,
         float $precio,
         int $stock,
-        string $modeloCompatible
+        string $modelo_compatible
     ){
         $this->id = $id;
         $this->nombreProducto = $nombreProducto;
         $this->categoria = $categoria;
         $this->precio = $precio;
         $this->stock = $stock;
-        $this->modeloCompatible = $modeloCompatible;
+        $this->modelo_compatible = $modelo_compatible;
     }
 
     private static function exigirCampos(array $registro):void{
@@ -48,7 +48,7 @@ class Producto{
             new Categoria((string) $registro['categoria']),
             (float) $registro['precio'],
             (int) $registro['stock'],
-            (string) $registro['modeloCompatible']
+            (string) $registro['modelo_compatible']
         );
     }
 
@@ -72,8 +72,8 @@ class Producto{
         return $this->stock;
     }
 
-    public function obtenermodeloCompatible(): string{
-        return $this->modeloCompatible;
+    public function obtenerModeloCompatible(): string{
+        return $this->modelo_compatible;
     }
 
     public function estaDisponible(): bool{

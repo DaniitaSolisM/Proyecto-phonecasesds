@@ -48,9 +48,14 @@ class RepositorioFundas
     /** @return Producto[] */
     private function convertirAProductos(array $registros): array
     {
-        return array_map(
-            fn (array $registro) => Producto::desdeArreglo($registro),
-            $registros
-        );
+    return array_map(
+        function (array $registro) {
+            $registro['modelo_compatible'] = $registro['modeloCompatible'];
+            unset($registro['modeloCompatible']);
+
+            return Producto::desdeArreglo($registro);
+        },
+        $registros
+    );
     }
 }

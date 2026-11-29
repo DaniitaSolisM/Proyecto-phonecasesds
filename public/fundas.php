@@ -2,17 +2,20 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../src/datos/conectar.php';
-require_once __DIR__ . '/../src/modelos/Producto.php';
+require_once __DIR__ . '/../src/datos/ProductoDAO.php';
 require_once __DIR__ . '/../src/utilidades/vistas.php';
 
-// El JOIN devuelve la categoría como texto, con los mismos campos que tenía datos.json.
-$consulta = 'SELECT f.id, f.nombreProducto, c.nombre AS categoria, f.precio, f.stock, f.modelo_compatible AS modeloCompatible
-             FROM fundas f
-             INNER JOIN categorias c ON c.id = f.categoria_id
-             ORDER BY f.id';
+$busqueda = trim((string) ($_GET['q'] ?? ''));
+$productos = [];
+$servicioDisponible = true;
 
-$registros = conectar()->query($consulta)->fetchAll();
-$productos = array_map(fn (array $registro) => Producto::desdeArreglo($registro), $registros);
+try {
+    $dao = new ProductoDAO(conectar());
+    $productos = $busqueda === '' ? $dao->obtenerTodos() : $dao->buscarPorNombre($busqueda);
+} catch (AccesoDatosException $error) {
+    $servicioDisponible = false;
+    marcarServicioNoDisponible();
+}
 ?>
 
 <!DOCTYPE html>
@@ -36,13 +39,29 @@ $productos = array_map(fn (array $registro) => Producto::desdeArreglo($registro)
         </header>
 
         <main>
-            <h2>Catálogo de Fundas</h2>
+
+        <h2>Catálogo de Fundas</h2>
+
             <a href="subir-producto.php" class="boton-agregar">Agregar funda +</a>
-            <section class="tarjetas-productos">
-                <?php foreach ($productos as $producto): ?>
-                <?php mostrarTarjetaProducto($producto, 3); ?>
+
+        <form class="busqueda" method="get" action="fundas.php" role="search">
+            <label for="q">Buscar por nombre:</label>
+            <input type="search" name="q" id="q" value="<?= escapar($busqueda) ?>">
+            <button type="submit">Buscar</button>
+        </form>
+
+        <?php if (!$servicioDisponible): ?>
+            <?php mostrarAvisoServicio(); ?>
+        <?php elseif ($productos === []): ?>
+            <p>No encontramos productos con ese nombre.</p>
+        <?php else: ?>
+        <section class="tarjetas-productos">
+            <?php foreach ($productos as $producto): ?>
+            <?php mostrarTarjetaProducto($producto, 3); ?>
             <?php endforeach; ?>
-            </section>
+        </section>
+        <?php endif; ?>
+
         </main>
 
         <footer>
