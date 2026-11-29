@@ -274,3 +274,27 @@ footer p{
     gap: 0.5rem;
     margin: 1rem 0;
 }
+
+
+/* Indicadores de disponibilidad */
+.disponibilidad {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 10px 0;
+    border: 1px solid transparent;
+}
+
+.disponibilidad.disponible {
+    color: #18794e;
+    background-color: #e4f6ec;
+    border-color: #b7e4c7;
+}
+
+.disponibilidad.agotado {
+    color: #b42318;
+    background-color: #feeceb;
+    border-color: #f5c2c0;
+}
